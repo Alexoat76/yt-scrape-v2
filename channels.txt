@@ -1,0 +1,6 @@
+# YouTube channels to scrape (one per line)
+# Lines starting with # are comments and will be ignored.
+
+NetworkChuck
+Google
+FaztCode

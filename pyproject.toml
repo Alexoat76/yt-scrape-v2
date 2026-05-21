@@ -1,0 +1,90 @@
+# =============================================================================
+# yt-scrape — pyproject.toml
+#
+# This file defines all project metadata and dependencies following PEP 517/518.
+# Only DIRECT dependencies are listed here. Transitive dependencies (e.g.
+# greenlet, pyee, et-xmlfile) are resolved automatically by the package manager
+# (pip / uv) and must NOT be added here to avoid version-conflict brittleness.
+# =============================================================================
+
+[project]
+name = "yt-scrape"
+version = "0.1.0"
+description = "A world-class YouTube channel scraper — extracts general info, videos, and Shorts metadata from any public channel."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["youtube", "scraper", "playwright", "shorts", "videos", "channels", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Topic :: Utilities",
+]
+
+# ---------------------------------------------------------------------------
+# Runtime dependencies (direct — what the project source code imports)
+# ---------------------------------------------------------------------------
+dependencies = [
+    # Browser automation (scraper.py)
+    "playwright~=1.40",
+    # Progress-bar display (scraper.py)
+    "tqdm~=4.60",
+    # Excel / XLSX export (exporters.py)
+    "openpyxl~=3.1",
+]
+
+# ---------------------------------------------------------------------------
+# Development / testing extras
+# ---------------------------------------------------------------------------
+[project.optional-dependencies]
+dev = [
+    # Test runner
+    "pytest~=8.0",
+    # Playwright fixtures for pytest (mocked in tests but required for import)
+    "pytest-playwright~=0.4",
+    # Linter + formatter
+    "ruff~=0.4",
+]
+
+# ---------------------------------------------------------------------------
+# Build system
+# ---------------------------------------------------------------------------
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ---------------------------------------------------------------------------
+# Ruff — linter and formatter configuration
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W = pycodestyle, F = Pyflakes, I = isort
+select = ["E", "W", "F", "I"]
+ignore = [
+    "E501",   # line too long — handled by formatter
+    "W291",   # trailing whitespace
+    "W293",   # whitespace before blank line
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+# ---------------------------------------------------------------------------
+# Pytest configuration
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
