@@ -551,6 +551,20 @@ python main.py NetworkChuck --no-headless
 python main.py NetworkChuck --output-dir results
 ```
 
+### 🐳 Docker Equivalent Commands
+Any `python main.py` command can be seamlessly replaced with `docker compose run --rm scraper`.
+
+```bash
+# Display help
+docker compose run --rm scraper --help
+
+# Scrape a single channel to CSV
+docker compose run --rm scraper NetworkChuck -o csv
+
+# Scrape multiple channels from a file
+docker compose run --rm scraper -f channels.txt --output json
+```
+
 ### Channel Input Methods
 
 #### Method 1: CLI Arguments

@@ -77,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         epilog=(
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-            "Examples:\n"
+            "Examples (Local Python):\n"
             "  python main.py NetworkChuck                          # interactive mode\n"
             "  python main.py NetworkChuck Google FaztCode -o csv  # general info → CSV\n"
             "  python main.py NetworkChuck --mode videos -o xlsx   # videos → XLSX\n"
@@ -87,6 +87,9 @@ def build_parser() -> argparse.ArgumentParser:
             "  python main.py FaztCode -f channels.txt --output txt\n"
             "  python main.py NetworkChuck --no-headless --output-dir results\n"
             "\n"
+            "Examples (Docker Compose):\n"
+            "  docker compose run --rm scraper NetworkChuck -o csv\n"
+            "  docker compose run --rm scraper -f channels.txt --output json\n"
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
             "Graceful Interruption:\n"
             "  Press Ctrl+C (Windows / Linux) or Cmd+C (Mac) at any time —\n"
