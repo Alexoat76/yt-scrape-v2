@@ -134,7 +134,6 @@ def main(argv: list[str] | None = None) -> None:
             take_screenshots=args.screenshots,
         )
     except KeyboardInterrupt:
-
         logger.warning("\n⛔ Operation cancelled by user. Exiting gracefully...")
         print("\n\n\033[91mOperation cancelled by user. Exiting gracefully...\033[0m")
         # Flush the logger's file handler before forceful exit
@@ -216,7 +215,6 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-
         # Use os._exit(0) to exit abruptly and prevent Playwright's unhandled asyncio Task/Future tracebacks on teardown.
         print("\n\n\033[91mOperation cancelled by user. Exiting gracefully...\033[0m")
         os._exit(0)

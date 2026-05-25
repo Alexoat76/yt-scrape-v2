@@ -1,7 +1,7 @@
 """
 SQL Database integration for yt-scrape.
 
-This module provides zero-configuration table creation and robust atomic upserts 
+This module provides zero-configuration table creation and robust atomic upserts
 to persist YouTube channel and video data into PostgreSQL, MySQL, or SQLite.
 """
 

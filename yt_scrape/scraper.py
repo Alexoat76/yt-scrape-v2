@@ -287,15 +287,19 @@ def _extract_channel_id(page: Page) -> str:
     """Extract the immutable YouTube channel ID from canonical or RSS links."""
     try:
         # Strategy 1: RSS feed link (very reliable)
-        rss_link = page.locator('link[rel="alternate"][type="application/rss+xml"][title="RSS"]').get_attribute("href", timeout=3000)
+        rss_link = page.locator(
+            'link[rel="alternate"][type="application/rss+xml"][title="RSS"]'
+        ).get_attribute("href", timeout=3000)
         if rss_link and "channel_id=" in rss_link:
             return rss_link.split("channel_id=")[-1].split("&")[0]
 
         # Strategy 2: Canonical link (fallback)
-        canonical = page.locator('link[rel="canonical"]').get_attribute("href", timeout=3000)
+        canonical = page.locator('link[rel="canonical"]').get_attribute(
+            "href", timeout=3000
+        )
         if canonical and "/channel/" in canonical:
             return canonical.split("/channel/")[-1]
-            
+
     except Exception:
         pass
     return "N/A"
@@ -515,7 +519,9 @@ def _handle_cookie_consent(page: Page) -> None:
     try:
         # YouTube often shows a cookie consent dialog in fresh sessions (like inside Docker)
         # We look for "Reject all" or "Accept all" buttons.
-        dialog_btns = page.locator("button:has-text('Reject all'), button:has-text('Accept all')")
+        dialog_btns = page.locator(
+            "button:has-text('Reject all'), button:has-text('Accept all')"
+        )
         if dialog_btns.count() > 0:
             dialog_btns.first.click(timeout=3000)
             page.wait_for_timeout(1000)
@@ -559,10 +565,10 @@ def scrape_channel(
         # Step 1: Navigate to the channel page
         page.goto(channel_url, wait_until="domcontentloaded", timeout=30000)
         _handle_cookie_consent(page)
-        
+
         if progress_cb:
             progress_cb(0.3)  # 30% for navigation
-            
+
         data.channel_id = _extract_channel_id(page)
 
         # Step 2: Open the About modal by clicking "...more"
@@ -610,7 +616,7 @@ def _scroll_and_extract_items(
     try:
         page.goto(url, wait_until="networkidle", timeout=30000)
         _handle_cookie_consent(page)
-        
+
         if progress_cb:
             progress_cb(0.1)
 

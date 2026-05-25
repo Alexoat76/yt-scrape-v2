@@ -305,7 +305,15 @@ class TestExportXlsx:
         export_xlsx(sample_data, fp, videos=sample_videos)
         ws = load_workbook(fp)["Videos"]
         headers = [ws.cell(row=1, column=i).value for i in range(1, 8)]
-        assert headers == ["Channel Id", "Channel", "Title", "Url", "Duration", "Views", "Published"]
+        assert headers == [
+            "Channel Id",
+            "Channel",
+            "Title",
+            "Url",
+            "Duration",
+            "Views",
+            "Published",
+        ]
 
     def test_videos_sheet_row_count(self, tmp_path, sample_data, sample_videos):
         """The Videos sheet should have header + data rows."""
@@ -389,7 +397,15 @@ class TestExportVideosCsv:
         export_videos_csv(sample_videos, fp)
         with fp.open() as f:
             headers = next(csv.reader(f))
-        assert headers == ["channel_id", "channel", "title", "url", "duration", "views", "published"]
+        assert headers == [
+            "channel_id",
+            "channel",
+            "title",
+            "url",
+            "duration",
+            "views",
+            "published",
+        ]
 
     def test_correct_row_count(self, tmp_path, sample_videos):
         fp = tmp_path / "videos.csv"
