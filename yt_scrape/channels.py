@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Channel loading, validation, and merging utilities.
 

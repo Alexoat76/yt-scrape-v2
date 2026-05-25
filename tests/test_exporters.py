@@ -219,7 +219,7 @@ class TestExportCsv:
             next(reader)
             row1 = next(reader)
         assert row1[1] == "NetworkChuck"
-        assert row1[1] == "https://networkchuck.com"
+        assert row1[2] == "https://networkchuck.com"
 
     def test_empty_data(self, tmp_path):
         fp = tmp_path / "output.csv"
@@ -247,7 +247,7 @@ class TestExportXlsx:
         fp = tmp_path / "output.xlsx"
         export_xlsx(sample_data, fp)
         ws = load_workbook(fp).active
-        headers = [ws.cell(row=1, column=i).value for i in range(1, 7)]
+        headers = [ws.cell(row=1, column=i).value for i in range(1, 8)]
         assert headers == [
             "Channel Id",
             "Channel",
@@ -272,7 +272,7 @@ class TestExportXlsx:
         export_xlsx(sample_data, fp)
         ws = load_workbook(fp).active
         assert ws.cell(row=2, column=2).value == "NetworkChuck"
-        assert ws.cell(row=3, column=1).value == "FaztCode"
+        assert ws.cell(row=3, column=2).value == "FaztCode"
 
     def test_header_is_bold(self, tmp_path, sample_data):
         from openpyxl import load_workbook
@@ -304,7 +304,7 @@ class TestExportXlsx:
         fp = tmp_path / "output.xlsx"
         export_xlsx(sample_data, fp, videos=sample_videos)
         ws = load_workbook(fp)["Videos"]
-        headers = [ws.cell(row=1, column=i).value for i in range(1, 7)]
+        headers = [ws.cell(row=1, column=i).value for i in range(1, 8)]
         assert headers == ["Channel Id", "Channel", "Title", "Url", "Duration", "Views", "Published"]
 
     def test_videos_sheet_row_count(self, tmp_path, sample_data, sample_videos):
@@ -405,7 +405,7 @@ class TestExportVideosCsv:
             next(reader)
             row1 = next(reader)
         assert row1[1] == "NetworkChuck"
-        assert row1[1] == "Linux for Hackers"
+        assert row1[2] == "Linux for Hackers"
 
     def test_empty_data(self, tmp_path):
         fp = tmp_path / "videos.csv"

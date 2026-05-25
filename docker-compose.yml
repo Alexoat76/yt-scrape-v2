@@ -1,0 +1,19 @@
+
+services:
+  scraper:
+    build: .
+    image: yt-scrape-v2
+    # The default entrypoint is "python main.py". 
+    # To pass arguments, append them to the docker compose run command:
+    # docker compose run --rm scraper NetworkChuck -o csv
+    volumes:
+      # Map the output directory so generated files persist on your host machine
+      - ./output:/app/output
+      # Map the .env file so credentials securely pass into the container
+      - ./.env:/app/.env
+      # Map the SQLite database file so historical data is persisted
+      - ./yt_scrape.db:/app/yt_scrape.db
+      # Map the channels.txt file so you can edit inputs locally without rebuilding
+      - ./channels.txt:/app/channels.txt
+    # Using an init process prevents zombie Chrome/Firefox processes from hanging around
+    init: true

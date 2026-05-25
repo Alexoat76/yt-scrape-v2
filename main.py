@@ -31,8 +31,11 @@ See Also:
 
 from __future__ import annotations
 
+import os
 import sys
 from datetime import datetime
+
+from dotenv import load_dotenv
 
 from yt_scrape.channels import (
     load_channels_from_file,
@@ -40,6 +43,7 @@ from yt_scrape.channels import (
     validate_channel_name,
 )
 from yt_scrape.cli import VALID_FORMATS, parse_args
+from yt_scrape.db import save_to_db
 from yt_scrape.exporters import export
 from yt_scrape.logger import setup_logger
 from yt_scrape.scraper import scrape_channels
@@ -59,7 +63,8 @@ def main(argv: list[str] | None = None) -> None:
     Raises:
         SystemExit: If no channels are available after loading/merging.
     """
-    # --- Step 1: Parse CLI arguments ---
+    # --- Step 1: Parse CLI arguments & Environment ---
+    load_dotenv()
     args = parse_args(argv)
     timestamp = datetime.now()
     timestamp_str = timestamp.strftime("%Y-%m-%d_%H%M%S")
@@ -83,6 +88,16 @@ def main(argv: list[str] | None = None) -> None:
         if not channels:
             logger.error("❌ No channels to scrape. Provide names via CLI or file.")
             sys.exit(1)
+
+        # Fail-fast validation: Check DATABASE_URL before launching Playwright
+        if args.destination in ("database", "both"):
+            db_url = os.environ.get("DATABASE_URL")
+            if not db_url:
+                logger.error(
+                    "❌ DATABASE_URL environment variable is missing!\n"
+                    "Please create a .env file with your connection string before saving to the database."
+                )
+                sys.exit(1)
 
         # Print a summary of what we're about to scrape
         logger.info(f"\n🎯 Channels to scrape ({len(channels)}):")
@@ -119,7 +134,6 @@ def main(argv: list[str] | None = None) -> None:
             take_screenshots=args.screenshots,
         )
     except KeyboardInterrupt:
-        import os
 
         logger.warning("\n⛔ Operation cancelled by user. Exiting gracefully...")
         print("\n\n\033[91mOperation cancelled by user. Exiting gracefully...\033[0m")
@@ -135,18 +149,30 @@ def main(argv: list[str] | None = None) -> None:
     all_vid_paths = []
 
     for fmt in formats_to_export:
-        ch_path, vid_paths = export(
-            data=channel_results,
-            fmt=fmt,
-            output_dir=args.output_dir,
-            timestamp=timestamp,
-            videos=video_results if video_results else None,
-            shorts=short_results if short_results else None,
-            mode=args.mode,
-        )
-        if ch_path:
-            all_ch_paths.append(ch_path)
-        all_vid_paths.extend(vid_paths)
+        ch_path, vid_paths = None, []
+        if args.destination in ("files", "both"):
+            ch_path, vid_paths = export(
+                data=channel_results,
+                fmt=fmt,
+                output_dir=args.output_dir,
+                timestamp=timestamp,
+                videos=video_results if video_results else None,
+                shorts=short_results if short_results else None,
+                mode=args.mode,
+            )
+            if ch_path:
+                all_ch_paths.append(ch_path)
+            all_vid_paths.extend(vid_paths)
+
+    if args.destination in ("database", "both"):
+        db_url = os.environ.get("DATABASE_URL")
+        if db_url:
+            save_to_db(
+                database_url=db_url,
+                channels=channel_results,
+                videos=video_results,
+                shorts=short_results,
+            )
 
     # --- Summary ---
     logger.info(f"\n{'=' * 50}")
@@ -190,7 +216,6 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        import os
 
         # Use os._exit(0) to exit abruptly and prevent Playwright's unhandled asyncio Task/Future tracebacks on teardown.
         print("\n\n\033[91mOperation cancelled by user. Exiting gracefully...\033[0m")

@@ -9,7 +9,7 @@
 
 [project]
 name = "yt-scrape"
-version = "0.1.0"
+version = "2.0.1"
 description = "A world-class YouTube channel scraper — extracts general info, videos, and Shorts metadata from any public channel."
 readme = "README.md"
 license = { text = "MIT" }
@@ -38,6 +38,14 @@ dependencies = [
     "tqdm~=4.60",
     # Excel / XLSX export (exporters.py)
     "openpyxl~=3.1",
+    # Environment variables (main.py)
+    "python-dotenv~=1.0",
+    # SQL Database Toolkit (db.py)
+    "sqlalchemy~=2.0",
+    # PostgreSQL driver
+    "psycopg2-binary~=2.9",
+    # MySQL driver
+    "pymysql~=1.1",
 ]
 
 # ---------------------------------------------------------------------------
@@ -59,6 +67,11 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Tell Hatch where to find the source code, since project name (yt-scrape) 
+# does not perfectly match the directory name (yt_scrape)
+[tool.hatch.build.targets.wheel]
+packages = ["yt_scrape"]
 
 # ---------------------------------------------------------------------------
 # Ruff — linter and formatter configuration

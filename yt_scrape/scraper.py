@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Core YouTube channel scraping engine using Playwright.
 
@@ -511,6 +510,19 @@ _JS_EXTRACT_SHORTS = """() => {
 # ---------------------------------------------------------------------------
 
 
+def _handle_cookie_consent(page: Page) -> None:
+    """Attempt to dismiss YouTube's 'Before you continue' cookie consent dialog."""
+    try:
+        # YouTube often shows a cookie consent dialog in fresh sessions (like inside Docker)
+        # We look for "Reject all" or "Accept all" buttons.
+        dialog_btns = page.locator("button:has-text('Reject all'), button:has-text('Accept all')")
+        if dialog_btns.count() > 0:
+            dialog_btns.first.click(timeout=3000)
+            page.wait_for_timeout(1000)
+    except Exception:
+        pass
+
+
 def scrape_channel(
     page: Page,
     channel_name: str,
@@ -546,6 +558,8 @@ def scrape_channel(
     try:
         # Step 1: Navigate to the channel page
         page.goto(channel_url, wait_until="domcontentloaded", timeout=30000)
+        _handle_cookie_consent(page)
+        
         if progress_cb:
             progress_cb(0.3)  # 30% for navigation
             
@@ -595,6 +609,8 @@ def _scroll_and_extract_items(
     """Helper to navigate, scroll, and extract raw items from a list page."""
     try:
         page.goto(url, wait_until="networkidle", timeout=30000)
+        _handle_cookie_consent(page)
+        
         if progress_cb:
             progress_cb(0.1)
 
@@ -738,7 +754,8 @@ def scrape_channels(
 
     with sync_playwright() as pw:
         browser = pw.firefox.launch(headless=headless, slow_mo=1000)
-        page = browser.new_page()
+        # Force English locale to ensure selectors like '...more' match perfectly
+        page = browser.new_page(locale="en-US")
 
         # --- Overall Progress bar ---
         total_steps = len(channel_names) * 100

@@ -175,6 +175,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Capture a screenshot of each channel page. Default: False.",
     )
 
+    parser.add_argument(
+        "--destination",
+        type=str,
+        choices=["files", "database", "both"],
+        default=None,
+        help="Output destination (files, database, both). If omitted, an interactive prompt is shown.",
+    )
+
     # -- Optional: scrape mode ----------------------------------------------
     parser.add_argument(
         "--mode",
@@ -277,6 +285,25 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             args.output = format_map.get(out_choice, "csv")
         else:
             args.output = "csv"
+
+    # Interactive prompt for destination if not provided
+    if not args.destination:
+        if sys.stdin.isatty():
+            print(f"\n{YELLOW}Choose output destination:{RESET}")
+            print("  [1] Files only (Default)")
+            print("  [2] Database only")
+            print("  [3] Files + Database")
+            try:
+                dest_choice = input(f"{YELLOW}Enter choice [1-3]: {CYAN}").strip()
+                print(RESET, end="")
+            except (EOFError, KeyboardInterrupt):
+                print(f"{RESET}\n\n{RED}Operation cancelled by user.{RESET}")
+                sys.exit(0)
+
+            dest_map = {"1": "files", "2": "database", "3": "both"}
+            args.destination = dest_map.get(dest_choice, "files")
+        else:
+            args.destination = "files"
 
     # Interactive prompt for max videos if not provided and mode allows videos
     if args.max_videos is None:

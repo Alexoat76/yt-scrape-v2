@@ -5,10 +5,10 @@
   <img src="https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge" alt="License">
 </p>
 
-<h1 align="center">🎬 yt-scrape</h1>
+<h1 align="center">🎬 yt-scrape v2.0</h1>
 <p align="center">
   <strong>A production-grade YouTube channel scraper built with Playwright.</strong><br>
-  Scrape channel & video metadata • Export to CSV / TXT / XLSX / JSON • Modern Build System (uv)
+  Scrape metadata • Save to SQL Databases • Export to CSV/JSON/XLSX • Docker Ready
 </p>
 
 ---
@@ -20,11 +20,13 @@
 - [Architecture](#-architecture)
 - [Prerequisites](#-prerequisites)
 - [Installation](#-installation)
+- [Docker Setup](#-docker-setup)
 - [Usage](#-usage)
   - [Basic Examples](#basic-examples)
   - [Channel Input Methods](#channel-input-methods)
   - [Output Formats](#output-formats)
   - [All CLI Options](#all-cli-options)
+- [SQL Database Integration](#-sql-database-integration)
 - [Project Structure](#-project-structure)
 - [Testing](#-testing)
 - [Output Examples](#-output-examples)
@@ -104,6 +106,9 @@ Every scraped channel can optionally have a full-page screenshot saved automatic
 ### 📈 Dual Progress Bars
 A `tqdm`-powered nested progress bar shows real-time scraping progress. A global bar tracks overall batch progress while a per-channel bar ticks smoothly as data is extracted and videos are dynamically loaded via infinite scroll. The bars are mathematically weighted to reflect exactly what mode you are scraping in.
 
+### 🛡️ Smart Anti-Blocking
+Built-in logic automatically detects and bypasses Google/YouTube cookie-consent walls. Playwright is aggressively configured to force an `en-US` locale so the scraper never fails due to regional language translations (e.g. `[...more]` vs `[...más]`).
+
 ### 🧪 Comprehensive Test Suite
 147 unit tests covering every module — all runnable **without a browser** thanks to dependency injection and mocking.
 
@@ -119,7 +124,6 @@ A `tqdm`-powered nested progress bar shows real-time scraping progress. A global
   [ 1. ENTRY POINTS ] ───────────────────────────────────────────────────────── cli.py ──┐
   │  • CLI: python main.py [channels] [-f file] [--mode]                               │
   │  • Interactive: python main.py (triggers wizard if no args)                        │
-  │  • Legacy: python yt-scrape.py (wrapper)                                           │
   └──────────────────────────────────────┬─────────────────────────────────────────────┘
                                          │  argparse.Namespace
                                          ▼
@@ -481,6 +485,35 @@ Expected output:
 
 ---
 
+## 🐳 Docker Setup
+
+`yt-scrape` is fully Dockerized, making it instantly portable across Windows, Mac, and Linux without worrying about Python versions or browser binary dependencies.
+
+**Prerequisites:** You must have [Docker Desktop](https://www.docker.com/) (or Docker Engine + Compose) installed.
+
+### Run with Docker Compose
+
+We've provided a `docker-compose.yml` that handles all volume mounts automatically so your output files and databases are securely persisted to your local machine.
+
+1. **Build the image (Only needed once or after updating code):**
+   ```bash
+   docker compose build
+   ```
+2. **Run a scrape:**
+   ```bash
+   # You simply append your normal CLI arguments to the end of the command!
+   docker compose run --rm scraper NetworkChuck -o csv --max-videos 10
+   ```
+3. **Scrape from a local text file:**
+   Because `channels.txt` is mounted as a volume in `docker-compose.yml`, you can edit it locally and instantly scrape it via Docker:
+   ```bash
+   docker compose run --rm scraper -f channels.txt --output json
+   ```
+4. **Where did the files go?**
+   Because of the volume mounts, the exported files will appear immediately in your local `./output` folder, and the database will be updated in `./yt_scrape.db` right on your host machine!
+
+---
+
 ## 💻 Usage
 
 ### Basic Examples
@@ -576,14 +609,69 @@ python main.py ExtraChannel AnotherChannel -f channels.txt
 | `--no-headless` | — | — | Show the browser window |
 | `--screenshots` | — | `None` | Capture channel screenshots (Defaults to False) |
 | `--no-screenshots`| — | — | Explicitly disable channel screenshots |
+| `--destination` | — | `None` | Output destination: `files`, `database`, `both` |
 
-> **Interactive Prompts**: If you do not provide `--mode`, `--output`, `--screenshots`, or `--max-videos` when applicable, the CLI will launch a colorful interactive prompt to ask you for your preferences.
+> **Interactive Prompts**: If you do not provide `--mode`, `--output`, `--destination`, `--screenshots`, or `--max-videos` when applicable, the CLI will launch a colorful interactive prompt to ask you for your preferences.
 
 ### Graceful Interruption
 
 You can safely interrupt the program at any time (during interactive prompts or while actively scraping) by pressing **`Ctrl+C`** on Windows/Linux or **`Cmd+C`** on Mac. The application catches the `KeyboardInterrupt` globally and will shut down cleanly with a red warning message:
 `Operation cancelled by user. Exiting gracefully...`
 This prevents messy error traces and ensures Playwright instances close safely.
+
+---
+
+## 🗄️ SQL Database Integration
+
+`yt-scrape` natively supports directly persisting data to a relational SQL database. 
+
+It implements a "stateless scraping" design: you can scrape the same channels repeatedly, and the database will automatically **deduplicate** videos/shorts and **upsert** (update) the channel statistics (subscribers, views, video counts) to their latest numbers without any complex delta-logic or configuration needed.
+
+### Setup
+
+To use the database functionality, you must provide a connection string via an environment variable.
+
+1. Copy `.env.example` to a new file named `.env` in the root of the project:
+   ```bash
+   cp .env.example .env
+   ```
+2. Edit the `.env` file and uncomment the `DATABASE_URL` that matches your database engine.
+
+**Supported Databases:**
+- **SQLite (Default)**: `sqlite:///yt_scrape.db` — Works immediately out of the box with zero external servers.
+- **PostgreSQL**: Uncomment in `.env` (`postgresql+psycopg2://user:pass@localhost:5432/dbname`)
+- **MySQL**: Uncomment in `.env` (`mysql+pymysql://user:pass@localhost:3306/dbname`)
+
+### Zero-Config Operation
+
+When you run the script and select `[2] Database only` or `[3] Files + Database` from the interactive CLI, `yt-scrape` will connect to your database.
+
+If the tables (`channels`, `videos`, `shorts`) do not exist, they will be **automatically created** on the first run. You never have to manually run `CREATE TABLE` scripts!
+
+### Querying the Default Database
+
+If you stick with the default SQLite database, you can view your scraped data instantly directly from your terminal using the `sqlite3` CLI tool.
+
+1. Install it if you don't have it: `sudo apt install sqlite3` (Linux) or `brew install sqlite3` (Mac).
+2. Open the database:
+   ```bash
+   sqlite3 yt_scrape.db
+   ```
+3. Run queries (don't forget the semicolon `;`):
+   ```sql
+   -- Turn on column formatting
+   .headers on
+   .mode column
+   
+   -- View channels
+   SELECT channel, subscribers, videos FROM channels;
+   
+   -- View videos
+   SELECT title, views, duration FROM videos;
+   
+   -- Exit
+   .quit
+   ```
 
 ---
 

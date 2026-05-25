@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Multi-format export engine for scraped YouTube channel and video data.
 
